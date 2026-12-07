@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WISE RP — Форум</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI', Arial, sans-serif; background:#0b0e14; color:#e8e8f0; min-height:100vh; }
+a { color:#d4af37; text-decoration:none; }
+.container { max-width:1100px; margin:0 auto; padding:0 15px; }
+
+/* ШАПКА */
+header { background:#11151f; border-bottom:2px solid #d4af37; padding:14px 0; }
+.header-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.logo { font-size:26px; font-weight:bold; color:#d4af37; letter-spacing:2px; cursor:pointer; }
+.logo span { color:#fff; }
+nav { display:flex; gap:6px; flex-wrap:wrap; }
+.nav-btn { background:transparent; border:1px solid #2a3040; color:#aeb6c8; padding:7px 14px; border-radius:6px; cursor:pointer; font-size:13px; }
+.nav-btn:hover, .nav-btn.active { border-color:#d4af37; color:#d4af37; background:rgba(212,175,55,.08); }
+.auth-btns { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.user-chip { background:rgba(212,175,55,.12); border:1px solid #d4af37; color:#d4af37; padding:6px 12px; border-radius:6px; font-size:13px; }
+.user-chip b { color:#fff; }
+.btn { border:none; border-radius:6px; padding:9px 18px; cursor:pointer; font-size:14px; font-weight:bold; }
+.btn-gold { background:#d4af37; color:#111; }
+.btn-gold:hover { background:#e6c14e; }
+.btn-outline { background:transparent; border:1px solid #d4af37; color:#d4af37; }
+.btn-outline:hover { background:rgba(212,175,55,.1); }
+.btn-danger { background:#8b2f2f; color:#fff; }
+.btn-small { padding:5px 12px; font-size:12px; }
+
+/* СТАТУС-БАР */
+.statusbar { background:#151a26; border-bottom:1px solid #222a3a; padding:8px 0; font-size:13px; color:#8b94a8; }
+.statusbar a { color:#d4af37; }
+
+/* ОСНОВНОЙ БЛОК */
+main { padding:25px 0 60px; }
+.page-title { font-size:24px; color:#d4af37; margin-bottom:5px; }
+.page-sub { color:#8b94a8; font-size:14px; margin-bottom:22px; }
+
+/* РАЗДЕЛЫ */
+.section-list { display:grid; gap:14px; }
+.section-card { background:#131826; border:1px solid #222a3a; border-radius:10px; padding:16px 18px; cursor:pointer; transition:border-color .2s; }
+.section-card:hover { border-color:#d4af37; }
+.section-card h3 { color:#e8e8f0; font-size:17px; margin-bottom:4px; }
+.section-card h3 .icon { margin-right:8px; }
+.section-card p { color:#8b94a8; font-size:13px; }
+.section-card.admin-sec { border-left:3px solid #d4af37; }
+
+/* ТЕМЫ */
+.topic { background:#131826; border:1px solid #222a3a; border-radius:10px; padding:14px 18px; margin-bottom:12px; position:relative; }
+.topic h4 { color:#fff; font-size:16px; margin-bottom:6px; }
+.topic .meta { font-size:12px; color:#8b94a8; }
+.topic .meta .author { color:#d4af37; font-weight:bold; }
+.topic .body { font-size:14px; color:#c9d0de; margin-top:8px; white-space:pre-wrap; line-height:1.55; }
+.topic .del-btn { position:absolute; top:12px; right:12px; background:transparent; border:1px solid #8b2f2f; color:#c96a6a; border-radius:5px; padding:3px 9px; cursor:pointer; font-size:12px; }
+.topic .del-btn:hover { background:#8b2f2f; color:#fff; }
+.empty-box { background:#131826; border:1px dashed #2a3040; border-radius:10px; padding:35px 20px; text-align:center; color:#8b94a8; font-size:14px; }
+
+/* ФОРМА */
+.form-box { background:#131826; border:1px solid #d4af37; border-radius:10px; padding:20px; margin:18px 0; display:none; }
+.form-box.open { display:block; }
+.form-box h3 { color:#d4af37; margin-bottom:14px; font-size:18px; }
+.form-box input[type=text], .form-box select, .form-box textarea {
+  width:100%; background:#0b0e14; border:1px solid #2a3040; color:#fff; border-radius:6px; padding:10px 12px; font-size:14px; margin-bottom:12px; font-family:inherit;
+}
+.form-box textarea { min-height:120px; resize:vertical; }
+.form-box input:focus, .form-box select:focus, .form-box textarea:focus { outline:none; border-color:#d4af37; }
+.form-hint { font-size:12px; color:#8b94a8; margin-bottom:12px; }
+
+/* АККОРДЕОН */
+.acc { background:#131826; border:1px solid #222a3a; border-radius:10px; margin-bottom:12px; overflow:hidden; }
+.acc-head { width:100%; background:transparent; border:none; color:#e8e8f0; font-size:16px; font-weight:bold; padding:16px 18px; text-align:left; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+.acc-head:hover { color:#d4af37; }
+.acc-head .arrow { transition:transform .25s; color:#d4af37; }
+.acc.open .acc-head .arrow { transform:rotate(180deg); }
+.acc-body { display:none; padding:0 18px 16px; }
+.acc.open .acc-body { display:block; }
+.rules-table { width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+.rules-table th, .rules-table td { border:1px solid #222a3a; padding:9px 12px; text-align:left; }
+.rules-table th { background:#1a2030; color:#d4af37; }
+.rules-table td.punish { color:#ff9a6a; font-weight:bold; }
+.term-item { border-bottom:1px solid #1c2333; padding:10px 0; }
+.term-item:last-child { border-bottom:none; }
+.term-item b { color:#d4af37; }
+.term-item span { color:#c9d0de; font-size:14px; }
+
+/* МОДАЛКА */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:100; align-items:center; justify-content:center; padding:15px; }
+.modal-overlay.open { display:flex; }
+.modal { background:#131826; border:1px solid #d4af37; border-radius:12px; padding:26px; width:100%; max-width:420px; }
+.modal h3 { color:#d4af37; margin-bottom:16px; text-align:center; }
+.modal input { width:100%; background:#0b0e14; border:1px solid #2a3040; color:#fff; border-radius:6px; padding:10px 12px; font-size:14px; margin-bottom:12px; }
+.modal input:focus { outline:none; border-color:#d4af37; }
+.modal .btn { width:100%; margin-bottom:8px; }
+.modal .err { color:#c96a6a; font-size:13px; text-align:center; min-height:18px; margin-bottom:8px; }
+.modal .close-x { position:absolute; top:10px; right:14px; }
+
+/* ТОСТ */
+.toast { position:fixed; bottom:25px; left:50%; transform:translateX(-50%); background:#d4af37; color:#111; padding:12px 24px; border-radius:8px; font-weight:bold; font-size:14px; z-index:200; display:none; box-shadow:0 4px 20px rgba(0,0,0,.5); }
+.toast.show { display:block; }
+
+/* ФУТЕР */
+footer { background:#11151f; border-top:2px solid #d4af37; padding:28px 0; text-align:center; color:#8b94a8; font-size:13px; }
+footer .socials { margin:12px 0; }
+footer .socials a { display:inline-block; margin:0 8px; padding:8px 20px; border:1px solid #d4af37; border-radius:6px; font-size:13px; }
+footer .socials a:hover { background:rgba(212,175,55,.1); }
+@media (max-width:640px){ .logo{font-size:20px} nav{width:100%} .section-card h3{font-size:15px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-row">
+    <div class="logo" onclick="go('home')">WISE <span>RP</span></div>
+    <nav id="nav">
+      <button class="nav-btn active" data-page="home" onclick="go('home')">Главная</button>
+      <button class="nav-btn" data-page="news" onclick="go('news')">Объявления</button>
+      <button class="nav-btn" data-page="events" onclick="go('events')">Мероприятия</button>
+      <button class="nav-btn" data-page="complaints" onclick="go('complaints')">Жалобы на игроков</button>
+      <button class="nav-btn" data-page="admin_complaints" onclick="go('admin_complaints')">Жалобы на админ.</button>
+      <button class="nav-btn" data-page="prosecutor" onclick="go('prosecutor')">Прокуратура</button>
+      <button class="nav-btn" data-page="answers" onclick="go('answers')">Ответы админ.</button>
+      <button class="nav-btn" data-page="archive" onclick="go('archive')">Архив решений</button>
+      <button class="nav-btn" data-page="fractions" onclick="go('fractions')">Заявки во фракции</button>
+      <button class="nav-btn" data-page="unban" onclick="go('unban')">Разбан</button>
+      <button class="nav-btn" data-page="market" onclick="go('market')">Рынок</button>
+      <button class="nav-btn" data-page="chat" onclick="go('chat')">Флудилка</button>
+      <button class="nav-btn" data-page="screens" onclick="go('screens')">Скриншоты</button>
+      <button class="nav-btn" data-page="rules" onclick="go('rules')">Правила проекта</button>
+      <button class="nav-btn" data-page="terms" onclick="go('terms')">Термины RP</button>
+      <button class="nav-btn" data-page="staff" onclick="go('staff')">Состав администрации</button>
+    </nav>
+    <div class="auth-btns" id="authArea"></div>
+  </div>
+</header>
+
+<div class="statusbar">
+  <div class="container">
+    Форум сервера WISE RP &nbsp;•&nbsp; Telegram: <a href="https://t.me/wiserp" target="_blank">t.me/wiserp</a> &nbsp;•&nbsp; Discord: <a href="https://discord.gg/gNdBmdxtc" target="_blank">discord.gg/gNdBmdxtc</a>
+  </div>
+</div>
+
+<main>
+  <div class="container">
+
+    <!-- ГЛАВНАЯ -->
+    <div id="page-home">
+      <h1 class="page-title">Форум сервера WISE RP</h1>
+      <p class="page-sub">Официальный форум проекта. Все жалобы, заявления и объявления — только здесь.</p>
+      <div class="section-list">
+        <div class="section-card admin-sec" onclick="go('news')"><h3><span class="icon">📢</span>Объявления администрации</h3><p>Важные новости, изменения и обновления сервера. Пишет только администрация.</p></div>
+        <div class="section-card admin-sec" onclick="go('events')"><h3><span class="icon">🎉</span>Мероприятия и конкурсы</h3><p>Анонсы ивентов, итоги конкурсов.</p></div>
+        <div class="section-card" onclick="go('complaints')"><h3><span class="icon">⚖️</span>Жалобы на игроков</h3><p>Нарушили правила? Подайте жалобу с доказательствами.</p></div>
+        <div class="section-card" onclick="go('admin_complaints')"><h3><span class="icon">🛡️</span>Жалобы на администрацию</h3><p>Считаете действия администратора несправедливыми — напишите здесь.</p></div>
+        <div class="section-card" onclick="go('prosecutor')"><h3><span class="icon">🏛️</span>Прокуратура: заявления и иски</h3><p>RP-суд: кражи, ДТП, коррупция офицеров. Рассматривает прокуратура.</p></div>
+        <div class="section-card" onclick="go('answers')"><h3><span class="icon">💬</span>Ответы администрации</h3><p>Официальные ответы на жалобы и заявления игроков.</p></div>
+        <div class="section-card" onclick="go('archive')"><h3><span class="icon">📁</span>Архив решений по жалобам</h3><p>Итоги рассмотренных жалоб и заявлений.</p></div>
+        <div class="section-card" onclick="go('fractions')"><h3><span class="icon">🎖️</span>Заявки во фракции</h3><p>ВС РФ, МВД, ГИБДД, Правительство, Больница.</p></div>
+        <div class="section-card" onclick="go('unban')"><h3><span class="icon">🔓</span>Разбан и амнистия</h3><p>Заявление на разбан с раскаянием и обещанием соблюдать правила.</p></div>
+        <div class="section-card" onclick="go('market')"><h3><span class="icon">💰</span>Рынок</h3><p>Покупка и продажа транспорта, недвижимости и бизнеса.</p></div>
+        <div class="section-card" onclick="go('chat')"><h3><span class="icon">💭</span>Флудилка</h3><p>Свободное общение игроков.</p></div>
+        <div class="section-card" onclick="go('screens')"><h3><span class="icon">📸</span>Скриншоты и видео</h3><p>Моменты с сервера, ваши лучшие кадры.</p></div>
+        <div class="section-card" onclick="go('rules')"><h3><span class="icon">📜</span>Правила проекта</h3><p>Обязательно к прочтению каждым игроком. Незнание правил не освобождает от наказания.</p></div>
+        <div class="section-card" onclick="go('terms')"><h3><span class="icon">📖</span>Термины RP</h3><p>Словарь терминов: DM, RK, MG, PG и все остальные.</p></div>
+        <div class="section-card" onclick="go('staff')"><h3><span class="icon">👑</span>Состав администрации</h3><p>Кто есть кто в администрации проекта и их звания.</p></div>
+      </div>
+    </div>
+
+    <!-- СТРАНИЦЫ РАЗДЕЛОВ -->
+    <div id="page-section" style="display:none">
+      <h1 class="page-title" id="secTitle"></h1>
+      <p class="page-sub" id="secDesc"></p>
+      <button class="btn btn-gold" id="newTopicBtn" onclick="openForm()" style="display:none;margin-bottom:14px">+ Написать тему</button>
+      <p class="form-hint" id="needLoginHint" style="display:none">✏️ Публиковать темы может только администрация. Админам: войдите через кнопку сверху.</p>
+      <div class="form-box" id="topicForm">
+        <h3>Новая тема</h3>
+        <input type="text" id="tTitle" placeholder="Заголовок темы" maxlength="100">
+        <textarea id="tBody" placeholder="Текст сообщения. Для жалоб указывайте: ваш ник, ник нарушителя, что произошло, доказательства (ссылки на скриншоты/видео), время и дату."></textarea>
+        <button class="btn btn-gold" onclick="postTopic()">Опубликовать</button>
+        <button class="btn btn-outline" onclick="closeForm()">Отмена</button>
+      </div>
+      <div id="topicsList"></div>
+    </div>
+
+    <!-- ПРАВИЛА -->
+    <div id="page-rules" style="display:none">
+      <h1 class="page-title">Правила проекта</h1>
+      <p class="page-sub">Незнание правил не освобождает от ответственности. Нарушение — деморган или бан.</p>
+      <div id="rulesAcc"></div>
+    </div>
+
+    <!-- ТЕРМИНЫ -->
+    <div id="page-terms" style="display:none">
+      <h1 class="page-title">Термины RP</h1>
+      <p class="page-sub">Словарь терминов ролевой игры. Обязательно к изучению.</p>
+      <div class="acc open"><div class="acc-body" style="padding-top:16px" id="termsList"></div></div>
+    </div>
+
+    <!-- СОСТАВ АДМИНИСТРАЦИИ -->
+    <div id="page-staff" style="display:none">
+      <h1 class="page-title">Состав администрации</h1>
+      <p class="page-sub">Кто есть кто в администрации проекта и их звания. Добавлять и удалять администраторов может только ADMINOV и ГА. Основателя может добавить и удалить только ADMINOV.</p>
+      <div id="staffList"></div>
+    </div>
+
+  </div>
+</main>
+
+<!-- МОДАЛКА ВХОДА -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal" style="position:relative">
+    <h3>Вход</h3>
+    <input type="text" id="loginNick" placeholder="Ник (администрация или игрок)">
+    <input type="password" id="loginPass" placeholder="Пароль">
+    <div class="err" id="loginErr"></div>
+    <button class="btn btn-gold" onclick="doLogin()">Войти</button>
+    <button class="btn btn-outline" onclick="closeModal()">Отмена</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА РЕГИСТРАЦИИ -->
+<div class="modal-overlay" id="regModal">
+  <div class="modal" style="position:relative">
+    <h3>Регистрация</h3>
+    <input type="text" id="regNick" placeholder="Придумайте ник">
+    <input type="password" id="regPass" placeholder="Пароль (минимум 4 символа)">
+    <input type="password" id="regPass2" placeholder="Повторите пароль">
+    <div class="err" id="regErr"></div>
+    <button class="btn btn-gold" onclick="doRegister()">Создать аккаунт</button>
+    <button class="btn btn-outline" onclick="closeModal()">Отмена</button>
+    <p class="form-hint" style="margin-top:8px">Аккаунт игрока: вход на форум под своим ником. Публиковать темы может только администрация.</p>
+  </div>
+</div>
+
+<!-- МОДАЛКА ДОБАВЛЕНИЯ АДМИНА -->
+<div class="modal-overlay" id="addAdminModal">
+  <div class="modal" style="position:relative">
+    <h3>Добавить администратора</h3>
+    <input type="text" id="admNick" placeholder="Ник администратора">
+    <select id="admRole" style="width:100%;background:#0b0e14;border:1px solid #2a3040;color:#fff;border-radius:6px;padding:10px 12px;font-size:14px;margin-bottom:12px">
+      <option>Основатель</option><option>Заместитель ГА</option><option>Главный администратор</option><option>Администратор</option><option>Модератор</option>
+    </select>
+    <input type="password" id="admPass" placeholder="Пароль для входа">
+    <div class="err" id="admErr"></div>
+    <button class="btn btn-gold" onclick="saveAdmin()">Добавить</button>
+    <button class="btn btn-outline" onclick="closeModal()">Отмена</button>
+    <p class="form-hint" style="margin-top:8px">Список админов хранится в этом браузере. Чтобы админы могли входить с других устройств — сообщите им ник и пароль, а на их устройстве добавьте аккаунт один раз.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="container">
+    <div style="color:#d4af37;font-weight:bold;font-size:18px;letter-spacing:2px;margin-bottom:6px">WISE RP</div>
+    <div>© 2026 WISE RP. Все права защищены.</div>
+    <div class="socials">
+      <a href="https://t.me/wiserp" target="_blank">Telegram</a>
+      <a href="https://discord.gg/gNdBmdxtc" target="_blank">Discord</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== ДАННЫЕ =====
+var OWNER = { nick:'ADMINOV', pass:'Despi5222', role:'Заместитель ГА' };
+var ADMINS = [];
+try { ADMINS = JSON.parse(localStorage.getItem('wiserp_admins')||'[]'); } catch(e) { ADMINS = []; }
+var PLAYERS = [];
+try { PLAYERS = JSON.parse(localStorage.getItem('wiserp_players')||'[]'); } catch(e) { PLAYERS = []; }
+var currentUser = null;
+try { currentUser = JSON.parse(localStorage.getItem('wiserp_current')||'null'); } catch(e) { currentUser = null; }
+var TOPICS = {};
+try { TOPICS = JSON.parse(localStorage.getItem('wiserp_topics')||'{}'); } catch(e) { TOPICS = {}; }
+var currentPage = 'home';
+
+var SECTIONS = {
+  news:             { title:'📢 Объявления администрации', desc:'Важные новости и обновления. Пишет только администрация.' },
+  events:           { title:'🎉 Мероприятия и конкурсы', desc:'Анонсы ивентов и итоги конкурсов.' },
+  complaints:       { title:'⚖️ Жалобы на игроков', desc:'Жалоба рассматривается администрацией с доказательствами.' },
+  admin_complaints: { title:'🛡️ Жалобы на администрацию', desc:'Рассматривается заместителем ГА в течение 48 часов.' },
+  prosecutor:       { title:'🏛️ Прокуратура: заявления и иски', desc:'RP-суд: кражи, ДТП, коррупция офицеров.' },
+  answers:          { title:'💬 Ответы администрации', desc:'Официальные ответы на обращения игроков.' },
+  archive:          { title:'📁 Архив решений по жалобам', desc:'Итоги рассмотренных дел.' },
+  fractions:        { title:'🎖️ Заявки во фракции', desc:'ВС РФ, МВД, ГИБДД, Правительство, Больница.' },
+  unban:            { title:'🔓 Разбан и амнистия', desc:'Заявление на разбан: ник, причина бана, раскаяние.' },
+  market:           { title:'💰 Рынок', desc:'Покупка и продажа транспорта, недвижимости, бизнеса.' },
+  chat:             { title:'💭 Флудилка', desc:'Свободное общение игроков.' },
+  screens:          { title:'📸 Скриншоты и видео', desc:'Ваши моменты с сервера.' }
+};
+
+// ===== ПРАВИЛА =====
+var RULES = [
+ { title:'1. Общие правила', items:[
+   ['Читы, макросы, сторонние программы, дающие преимущество','бан навсегда'],
+   ['Обход бана, использование чужих аккаунтов','деморган 180 минут'],
+   ['Реклама сторонних проектов','деморган 120 минут'],
+   ['Попытка взлома аккаунтов других игроков','деморган 180 минут'],
+   ['Оскорбления, мат, провокации в чате','деморган 30 минут'],
+   ['Флуд, капс, спам в чате','деморган 20 минут'],
+   ['Обман и скам игроков','деморган 180 минут'],
+   ['Угрозы в реальной жизни','деморган 180 минут']
+ ]},
+ { title:'2. Ролевые правила (RP)', items:[
+   ['DM (Deathmatch) — убийство игрока без отыгровки причины','деморган 60 минут'],
+   ['Побег из наручников без RP-оснований','деморган 60 минут'],
+   ['RK (Revenge Kill) — месть после смерти','деморган 120 минут'],
+   ['MG (Metagaming) — использование OOC-информации в IC','деморган 60 минут'],
+   ['PG (Powergaming) — навязывание действий, нереальные возможности','деморган 120 минут'],
+   ['DB (Drive-by) — стрельба из транспорта без RP','деморган 90 минут'],
+   ['FRP — отыгровка за фракцию вопреки её уставу','деморган 120 минут'],
+   ['CK (Character Kill) — убийство персонажа без согласия','деморган 120 минут'],
+   ['Mix — смешивание IC и OOC информации','деморган 60 минут'],
+   ['NonRP — поведение, ломающее атмосферу роли','деморган 60 минут']
+ ]},
+ { title:'3. Правила чата и голоса', items:[
+   ['Оскорбления в голосовом чате','деморган 30 минут'],
+   ['Музыка и шум в микрофон без нужды','деморган 30 минут'],
+   ['Флуд в голосовом канале','деморган 20 минут'],
+   ['Слив личных данных игроков','деморган 180 минут'],
+   ['NonRP-поведение в голосовом чате','деморган 60 минут']
+ ]},
+ { title:'4. Правила транспорта', items:[
+   ['NonRP-вождение (агрессивная езда без роли)','деморган 60 минут'],
+   ['Наезд на игрока намеренно','деморган 90 минут'],
+   ['ДТП без RP-отыгровки','деморган 60 минут'],
+   ['Блокировка движения игроков транспортом','деморган 30 минут']
+ ]},
+ { title:'5. Правила фракций', items:[
+   ['Нарушение устава фракции','деморган 120 минут'],
+   ['Превышение полномочий сотрудниками гос. структур','деморган 120 минут'],
+   ['Покидание фракции без RP-причины','деморган 60 минут'],
+   ['Слив информации фракции враждебной стороне','деморган 180 минут']
+ ]},
+ { title:'6. Правила форума', items:[
+   ['Оскорбления в темах форума','деморган 30 минут'],
+   ['Флуд и оффтоп в чужих темах','деморган 20 минут'],
+   ['Фальсификация доказательств в жалобах','деморган 180 минут'],
+   ['Реклама на форуме','деморган 120 минут'],
+   ['Публикация чужих личных данных','деморган 180 минут']
+ ]},
+ { title:'7. Правила для администрации', items:[
+   ['Злоупотребление полномочиями','снятие с должности'],
+   ['Наказание без доказательств','снятие с должности'],
+   ['Предвзятость к игрокам','снятие с должности'],
+   ['Разглашение внутренней информации администрации','снятие с должности и бан']
+ ]}
+];
+
+// ===== ТЕРМИНЫ =====
+var TERMS = [
+ ['IC (In Character)','всё, что происходит в мире ролевой игры — действия и слова вашего персонажа.'],
+ ['OOC (Out of Character)','всё вне игры: реальная жизнь, чат, дискорд. OOC-информацию нельзя использовать в IC.'],
+ ['DM (Deathmatch)','убийство игрока без ролевой причины. Наказывается деморганом.'],
+ ['RK (Revenge Kill)','месть игроку после своей смерти. После смерти вы забываете обстоятельства гибели.'],
+ ['MG (Metagaming)','использование внеигровой информации в игре — например, знание ника над головой.'],
+ ['PG (Powergaming)','навязывание действий другому игроку или отыгровка нереальных возможностей.'],
+ ['FRP (Fear RP)','страх за жизнь персонажа. Персонаж обязан бояться оружия и угроз.'],
+ ['DB (Drive-by)','стрельба из движущегося транспорта без RP-основания.'],
+ ['CK (Character Kill)','окончательное «убийство» персонажа по сюжету — с его согласия или через администрацию.'],
+ ['SK (Spawn Kill)','убийство игрока сразу после возрождения.'],
+ ['Mix','смешивание IC и OOC информации. Запрещено.'],
+ ['NonRP','поведение, ломающее ролевую атмосферу: непонятные действия, отказ от роли.'],
+ ['Батл-рейдж','драки и перестрелки на поле — с RP-причиной.'],
+ ['Скам','обман игрока с целью отобрать имущество или деньги.'],
+ ['Демоморг','зона возрождения. Убийства на демомогиле запрещены.'],
+ ['Варн','предупреждение от администрации. 3 варна = деморган.'],
+ ['Бан','полная блокировка доступа к серверу.'],
+ ['Мут','запрет на текстовый чат.'],
+ ['Голосовой мут','запрет на голосовой чат.'],
+ ['AFK','отсутствие за компьютером. Долгое AFK на сервере может привести к кику.'],
+ ['Фракция','организация на сервере: госструктуры, мафия, СМИ.'],
+ ['Заявка','официальное обращение на форуме: во фракцию, на разбан, в прокуратуру.'],
+ ['Доказательства','скриншоты или видео, подтверждающие нарушение. Без них жалоба не рассматривается.'],
+ ['ГА','главный администратор проекта.'],
+ ['Зам. ГА','заместитель главного администратора.'],
+ ['Администратор','сотрудник администрации, следит за порядком на сервере.'],
+ ['Модератор','младший состав администрации: следит за чатом и форумом.'],
+ ['Ивент','мероприятие от администрации с призами.']
+];
+
+// ===== УТИЛИТЫ =====
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
+function saveAll(){ localStorage.setItem('wiserp_admins',JSON.stringify(ADMINS)); localStorage.setItem('wiserp_players',JSON.stringify(PLAYERS)); localStorage.setItem('wiserp_topics',JSON.stringify(TOPICS)); localStorage.setItem('wiserp_current',JSON.stringify(currentUser)); }
+
+// ===== НАВИГАЦИЯ =====
+function go(page){
+  currentPage = page;
+  var btns = document.querySelectorAll('.nav-btn');
+  for (var i=0;i<btns.length;i++){ btns[i].classList.toggle('active', btns[i].getAttribute('data-page')===page); }
+  document.getElementById('page-home').style.display = (page==='home')?'block':'none';
+  document.getElementById('page-section').style.display = (SECTIONS[page])?'block':'none';
+  document.getElementById('page-rules').style.display = (page==='rules')?'block':'none';
+  document.getElementById('page-terms').style.display = (page==='terms')?'block':'none';
+  document.getElementById('page-staff').style.display = (page==='staff')?'block':'none';
+  if (page==='staff') renderStaff();
+  if (SECTIONS[page]){
+    document.getElementById('secTitle').textContent = SECTIONS[page].title;
+    document.getElementById('secDesc').textContent = SECTIONS[page].desc;
+    closeForm();
+    renderTopics(page);
+  }
+  window.scrollTo(0,0);
+}
+
+// ===== АВТОРИЗАЦИЯ =====
+function isAdmin(){ return currentUser!==null; }
+function findAdmin(nick){
+  var n = nick.trim().toLowerCase();
+  if (n === OWNER.nick.toLowerCase()) return OWNER;
+  for (var i=0;i<ADMINS.length;i++){ if (ADMINS[i].nick.toLowerCase()===n) return ADMINS[i]; }
+  return null;
+}
+function findUser(nick){
+  var adm = findAdmin(nick);
+  if (adm) return adm;
+  var n = nick.trim().toLowerCase();
+  for (var i=0;i<PLAYERS.length;i++){ if (PLAYERS[i].nick.toLowerCase()===n) return PLAYERS[i]; }
+  return null;
+}
+function isOwner(){ return currentUser && currentUser.nick.toLowerCase()===OWNER.nick.toLowerCase(); }
+function canManageAdmins(){ return currentUser && (isOwner() || currentUser.role==='Главный администратор'); }
+function hasFounder(){ for (var i=0;i<ADMINS.length;i++){ if (ADMINS[i].role==='Основатель') return true; } return false; }
+function renderAuth(){
+  var area = document.getElementById('authArea');
+  if (isAdmin()){
+    var addBtn = canManageAdmins() ? '<button class="btn btn-outline btn-small" onclick="openAddAdmin()">+ Админ</button>' : '';
+    area.innerHTML = '<span class="user-chip">'+esc(currentUser.nick)+' · <b>'+esc(currentUser.role)+'</b></span>'+addBtn+
+      '<button class="btn btn-danger btn-small" onclick="logout()">Выйти</button>';
+  } else {
+    area.innerHTML = '<button class="btn btn-gold btn-small" onclick="openLogin()">Войти</button>'+
+      '<button class="btn btn-outline btn-small" onclick="openRegister()">Зарегистрироваться</button>';
+  }
+}
+function openRegister(){ document.getElementById('regModal').classList.add('open'); document.getElementById('regErr').textContent=''; }
+function doRegister(){
+  var nick = document.getElementById('regNick').value.trim();
+  var p1 = document.getElementById('regPass').value;
+  var p2 = document.getElementById('regPass2').value;
+  var err = document.getElementById('regErr');
+  if (!nick || !p1 || !p2){ err.textContent = 'Заполните все поля'; return; }
+  if (nick.toLowerCase() === OWNER.nick.toLowerCase() || findUser(nick)){ err.textContent = 'Такой ник уже занят'; return; }
+  if (p1.length < 4){ err.textContent = 'Пароль должен быть не короче 4 символов'; return; }
+  if (p1 !== p2){ err.textContent = 'Пароли не совпадают'; return; }
+  PLAYERS.push({ nick:nick, pass:p1, role:'Игрок' });
+  closeModal();
+  currentUser = { nick:nick, role:'Игрок' };
+  saveAll(); renderAuth(); renderTopics(currentPage);
+  toast('Аккаунт создан. Добро пожаловать, '+nick+'!');
+}
+function openLogin(){ document.getElementById('loginModal').classList.add('open'); document.getElementById('loginErr').textContent=''; }
+function closeModal(){ document.getElementById('loginModal').classList.remove('open'); document.getElementById('regModal').classList.remove('open'); document.getElementById('addAdminModal').classList.remove('open'); }
+function doLogin(){
+  var nick = document.getElementById('loginNick').value;
+  var pass = document.getElementById('loginPass').value;
+  var user = findUser(nick);
+  if (!user || user.pass !== pass){
+    document.getElementById('loginErr').textContent = 'Неверный ник или пароль';
+    return;
+  }
+  currentUser = { nick:user.nick, role:user.role };
+  saveAll(); renderAuth(); closeModal(); renderTopics(currentPage);
+  toast('Добро пожаловать, '+currentUser.nick+'!');
+}
+function logout(){
+  currentUser = null; saveAll(); renderAuth(); renderTopics(currentPage);
+  toast('Вы вышли из аккаунта');
+}
+function openAddAdmin(){
+  if (!canManageAdmins()){ toast('Добавлять и удалять админов может только ADMINOV и ГА'); return; }
+  var sel = document.getElementById('admRole');
+  var html = '';
+  if (isOwner() && !hasFounder()) html += '<option>Основатель</option>';
+  html += '<option>Заместитель ГА</option><option>Главный администратор</option><option>Администратор</option><option>Модератор</option>';
+  sel.innerHTML = html;
+  document.getElementById('addAdminModal').classList.add('open');
+  document.getElementById('admErr').textContent='';
+  document.getElementById('admNick').value='';
+  document.getElementById('admPass').value='';
+}
+function saveAdmin(){
+  var nick = document.getElementById('admNick').value.trim();
+  var role = document.getElementById('admRole').value;
+  var pass = document.getElementById('admPass').value;
+  var err = document.getElementById('admErr');
+  if (!nick || !pass){ err.textContent='Заполните ник и пароль'; return; }
+  if (nick.toLowerCase() === OWNER.nick.toLowerCase() || findUser(nick)){ err.textContent='Такой ник уже занят'; return; }
+  if (role==='Основатель'){
+    if (!isOwner()){ err.textContent='Добавить основателя может только ADMINOV'; return; }
+    if (hasFounder()){ err.textContent='Основатель уже назначен. Сначала удалите прежнего.'; return; }
+  }
+  ADMINS.push({ nick:nick, role:role, pass:pass });
+  saveAll(); closeModal(); renderStaff();
+  toast('Добавлен: '+nick+' ('+role+')');
+}
+
+// ===== СОСТАВ АДМИНИСТРАЦИИ =====
+var RANK_ORDER = { 'Основатель':0, 'Главный администратор':1, 'Заместитель ГА':2, 'Администратор':3, 'Модератор':4, 'Игрок':5 };
+function rankColor(role){
+  if (role==='Основатель') return '#ff6b6b';
+  if (role==='Главный администратор') return '#d4af37';
+  if (role==='Заместитель ГА') return '#e6c14e';
+  return '#aeb6c8';
+}
+function renderStaff(){
+  var list = [{ idx:-1, obj:OWNER }].concat(ADMINS.map(function(a,i){ return { idx:i, obj:a }; }));
+  list.sort(function(a,b){ var ra=RANK_ORDER[a.obj.role]; var rb=RANK_ORDER[b.obj.role]; return (ra!==undefined?ra:9)-(rb!==undefined?rb:9); });
+  var html = '';
+  for (var i=0;i<list.length;i++){
+    var a = list[i].obj;
+    var isOwnerRow = a.nick.toLowerCase()===OWNER.nick.toLowerCase();
+    var del = '';
+    if (isAdmin() && !isOwnerRow){
+      var isFounderRow = (a.role==='Основатель');
+      if (canManageAdmins() && (!isFounderRow || isOwner())){
+        del = '<button class="del-btn" onclick="deleteAdminAt('+list[i].idx+')">✕ Удалить</button>';
+      }
+    }
+    var badge = (a.role==='Основатель') ? ' · <span style="color:#ff6b6b">назначен основателем</span>' : '';
+    html += '<div class="topic" style="padding:12px 18px">'+del+
+      '<h4>'+esc(a.nick)+'</h4>'+
+      '<div class="meta">Звание: <span class="author" style="color:'+rankColor(a.role)+'">'+esc(a.role)+'</span>'+badge+'</div></div>';
+  }
+  document.getElementById('staffList').innerHTML = html;
+}
+function deleteAdminAt(idx){
+  if (!canManageAdmins()){ toast('Удалять админов может только ADMINOV и ГА'); return; }
+  var a = ADMINS[idx];
+  if (!a) return;
+  if (a.role==='Основатель' && !isOwner()){ toast('Удалить основателя может только ADMINOV'); return; }
+  if (!confirm('Удалить администратора '+a.nick+' ('+a.role+')?')) return;
+  var removed = a.nick;
+  ADMINS.splice(idx,1); saveAll(); renderStaff();
+  toast('Администратор '+removed+' удалён');
+}
+
+// ===== ТЕМЫ =====
+function renderTopics(page){
+  var list = document.getElementById('topicsList');
+  var arr = TOPICS[page] || [];
+  var html = '';
+  for (var i=arr.length-1;i>=0;i--){
+    var t = arr[i];
+    var del = '';
+    if (isAdmin() && t.author === currentUser.nick){
+      del = '<button class="del-btn" onclick="deleteTopic(\''+page+'\','+i+')">✕ Удалить</button>';
+    }
+    html += '<div class="topic">'+del+'<h4>'+esc(t.title)+'</h4>'+
+      '<div class="meta">Автор: <span class="author">'+esc(t.author)+'</span> · '+esc(t.role)+' · '+esc(t.date)+'</div>'+
+      '<div class="body">'+esc(t.body)+'</div></div>';
+  }
+  if (!arr.length) html = '<div class="empty-box">Тем пока нет. '+((isAdmin())?'Нажмите «Написать тему», чтобы создать первую.':'Обсуждения появятся здесь позже.')+'</div>';
+  list.innerHTML = html;
+  document.getElementById('newTopicBtn').style.display = isAdmin()?'inline-block':'none';
+  document.getElementById('needLoginHint').style.display = (!isAdmin())?'block':'none';
+}
+function openForm(){ document.getElementById('topicForm').classList.add('open'); document.getElementById('tTitle').focus(); }
+function closeForm(){ document.getElementById('topicForm').classList.remove('open'); document.getElementById('tTitle').value=''; document.getElementById('tBody').value=''; }
+function postTopic(){
+  if (!isAdmin()){ toast('Только администрация может публиковать темы'); return; }
+  var title = document.getElementById('tTitle').value.trim();
+  var body = document.getElementById('tBody').value.trim();
+  if (!title || !body){ toast('Заполните заголовок и текст'); return; }
+  var d = new Date();
+  var date = d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear();
+  if (!TOPICS[currentPage]) TOPICS[currentPage] = [];
+  TOPICS[currentPage].push({ title:title, body:body, author:currentUser.nick, role:currentUser.role, date:date });
+  saveAll(); closeForm(); renderTopics(currentPage);
+  toast('Тема опубликована');
+}
+function deleteTopic(page,i){
+  if (!TOPICS[page] || !TOPICS[page][i]) return;
+  if (!isAdmin() || TOPICS[page][i].author !== currentUser.nick) return;
+  TOPICS[page].splice(i,1); saveAll(); renderTopics(page);
+  toast('Тема удалена');
+}
+
+// ===== ПРАВИЛА =====
+function renderRules(){
+  var html = '';
+  for (var i=0;i<RULES.length;i++){
+    var r = RULES[i];
+    var rows = '';
+    for (var j=0;j<r.items.length;j++){
+      rows += '<tr><td>'+esc(r.items[j][0])+'</td><td class="punish">'+esc(r.items[j][1])+'</td></tr>';
+    }
+    html += '<div class="acc" onclick="toggleAcc(event,this)"><button class="acc-head">'+esc(r.title)+'<span class="arrow">▼</span></button>'+
+      '<div class="acc-body"><table class="rules-table"><tr><th>Нарушение</th><th>Наказание</th></tr>'+rows+'</table></div></div>';
+  }
+  document.getElementById('rulesAcc').innerHTML = html;
+}
+function renderTerms(){
+  var html = '';
+  for (var i=0;i<TERMS.length;i++){
+    html += '<div class="term-item"><b>'+esc(TERMS[i][0])+'</b> — <span>'+esc(TERMS[i][1])+'</span></div>';
+  }
+  document.getElementById('termsList').innerHTML = html;
+}
+function toggleAcc(e,el){
+  if (e.target.tagName==='BUTTON' || e.target.classList.contains('arrow') || el.querySelector('.acc-head')===e.target || e.target.closest('.acc-head')){
+    if (!el.classList.contains('open') || e.target.classList.contains('acc-head') || e.target.classList.contains('arrow')) el.classList.toggle('open');
+  }
+}
+
+// ===== ЗАКРЫТИЕ МОДАЛОК ПО ФОНУ =====
+document.addEventListener('click', function(e){
+  if (e.target.classList && e.target.classList.contains('modal-overlay')) closeModal();
+});
+document.addEventListener('keydown', function(e){
+  if (e.key==='Escape') closeModal();
+});
+
+// ===== СТАРТ =====
+renderAuth();
+renderRules();
+renderTerms();
+go('home');
+</script>
+</body>
+</html>
