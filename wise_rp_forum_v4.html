@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WISE RP — Форум</title>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:'Segoe UI', Arial, sans-serif; background:#0b0e14; color:#e8e8f0; min-height:100vh; }
@@ -274,6 +277,21 @@ try { currentUser = JSON.parse(localStorage.getItem('wiserp_current')||'null'); 
 var TOPICS = {};
 try { TOPICS = JSON.parse(localStorage.getItem('wiserp_topics')||'{}'); } catch(e) { TOPICS = {}; }
 var currentPage = 'home';
+  var db = null;
+var firebaseConfig = {
+  apiKey: "AIzaSyCrZ6ZiWWg-brgfzvIR1bF0ibnILD-tetW",
+  authDomain: "wiserp-5afff.firebaseapp.com",
+  databaseURL: "https://wiserp-5afff-default-rtdb.firebaseio.com",
+  projectId: "wiserp-5afff",
+  storageBucket: "wiserp-5afff.firebasestorage.app",
+  messagingSenderId: "331785651736",
+  appId: "1:331785651736:web:da0522967c1444d191656d"
+};
+try { firebase.initializeApp(firebaseConfig); db = firebase.database(); } catch(e) { db = null; }
+if (db) { db.ref('topics').on('value', function(s){ TOPICS = s.val() || {}; localStorage.setItem('wiserp_topics', JSON.stringify(TOPICS)); if (SECTIONS[currentPage]) renderTopics(currentPage); }); }
+
+  
+
 
 var SECTIONS = {
   news:             { title:'📢 Объявления администрации', desc:'Важные новости и обновления. Пишет только администрация.' },
@@ -383,7 +401,8 @@ var TERMS = [
 // ===== УТИЛИТЫ =====
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
-function saveAll(){ localStorage.setItem('wiserp_admins',JSON.stringify(ADMINS)); localStorage.setItem('wiserp_players',JSON.stringify(PLAYERS)); localStorage.setItem('wiserp_topics',JSON.stringify(TOPICS)); localStorage.setItem('wiserp_current',JSON.stringify(currentUser)); }
+function saveAll(){ localStorage.setItem('wiserp_admins',JSON.stringify(ADMINS)); localStorage.setItem('wiserp_players',JSON.stringify(PLAYERS)); localStorage.setItem('wiserp_topics',JSON.stringify(TOPICS)); localStorage.setItem('wiserp_current',JSON.stringify(currentUser)); if (db) db.ref('topics').set(TOPICS); }
+
 
 // ===== НАВИГАЦИЯ =====
 function go(page){
