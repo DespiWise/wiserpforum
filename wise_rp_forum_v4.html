@@ -425,7 +425,10 @@ function go(page){
 }
 
 // ===== АВТОРИЗАЦИЯ =====
-function isAdmin(){ return currentUser!==null; }
+function isAdmin(){ return currentUser && currentUser.role!=='Игрок'; }
+var ADMIN_ONLY_SECTIONS = ['news','answers','archive'];
+function canPost(page){ if (!isAdmin()) return false; if (ADMIN_ONLY_SECTIONS.indexOf(page)>=0) return currentUser.role!=='Модератор'; return true; }
+
 function findAdmin(nick){
   var n = nick.trim().toLowerCase();
   if (n === OWNER.nick.toLowerCase()) return OWNER;
@@ -572,13 +575,15 @@ function renderTopics(page){
   }
   if (!arr.length) html = '<div class="empty-box">Тем пока нет. '+((isAdmin())?'Нажмите «Написать тему», чтобы создать первую.':'Обсуждения появятся здесь позже.')+'</div>';
   list.innerHTML = html;
-  document.getElementById('newTopicBtn').style.display = isAdmin()?'inline-block':'none';
+ document.getElementById('newTopicBtn').style.display = canPost(currentPage)?'inline-block':'none';
+
   document.getElementById('needLoginHint').style.display = (!isAdmin())?'block':'none';
 }
 function openForm(){ document.getElementById('topicForm').classList.add('open'); document.getElementById('tTitle').focus(); }
 function closeForm(){ document.getElementById('topicForm').classList.remove('open'); document.getElementById('tTitle').value=''; document.getElementById('tBody').value=''; }
 function postTopic(){
-  if (!isAdmin()){ toast('Только администрация может публиковать темы'); return; }
+if (!canPost(currentPage)){ toast('В этом разделе писать могут только администраторы и выше'); return; }
+
   var title = document.getElementById('tTitle').value.trim();
   var body = document.getElementById('tBody').value.trim();
   if (!title || !body){ toast('Заполните заголовок и текст'); return; }
