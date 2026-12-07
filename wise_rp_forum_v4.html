@@ -58,6 +58,7 @@ main { padding:25px 0 60px; }
 .topic .body { font-size:14px; color:#c9d0de; margin-top:8px; white-space:pre-wrap; line-height:1.55; }
 .topic .del-btn { position:absolute; top:12px; right:12px; background:transparent; border:1px solid #8b2f2f; color:#c96a6a; border-radius:5px; padding:3px 9px; cursor:pointer; font-size:12px; }
 .topic .del-btn:hover { background:#8b2f2f; color:#fff; }
+.topic.pinned { border-color:#d4af37; box-shadow:0 0 12px rgba(212,175,55,.15); }
 .empty-box { background:#131826; border:1px dashed #2a3040; border-radius:10px; padding:35px 20px; text-align:center; color:#8b94a8; font-size:14px; }
 
 /* ФОРМА */
@@ -108,6 +109,19 @@ footer { background:#11151f; border-top:2px solid #d4af37; padding:28px 0; text-
 footer .socials { margin:12px 0; }
 footer .socials a { display:inline-block; margin:0 8px; padding:8px 20px; border:1px solid #d4af37; border-radius:6px; font-size:13px; }
 footer .socials a:hover { background:rgba(212,175,55,.1); }
+
+/* ПЛАВНЫЕ ПОЯВЛЕНИЯ */
+html { scroll-behavior:smooth; }
+.modal-overlay.open { animation: fadeIn .2s ease; }
+.modal-overlay.open .modal { animation: popIn .25s ease; }
+.form-box.open { animation: slideDown .3s ease; }
+.acc.open .acc-body { animation: slideDown .25s ease; }
+.toast.show { animation: toastIn .3s ease; }
+@keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+@keyframes popIn { from { opacity:0; transform:scale(.9) } to { opacity:1; transform:scale(1) } }
+@keyframes slideDown { from { opacity:0; transform:translateY(-10px) } to { opacity:1; transform:translateY(0) } }
+@keyframes toastIn { from { opacity:0; transform:translateX(-50%) translateY(15px) } to { opacity:1; transform:translateX(-50%) translateY(0) } }
+
 @media (max-width:640px){ .logo{font-size:20px} nav{width:100%} .section-card h3{font-size:15px} }
 </style>
 </head>
@@ -133,6 +147,7 @@ footer .socials a:hover { background:rgba(212,175,55,.1); }
       <button class="nav-btn" data-page="rules" onclick="go('rules')">Правила проекта</button>
       <button class="nav-btn" data-page="terms" onclick="go('terms')">Термины RP</button>
       <button class="nav-btn" data-page="staff" onclick="go('staff')">Состав администрации</button>
+      <button class="nav-btn" data-page="users" id="usersBtn" onclick="go('users')" style="display:none">Пользователи</button>
     </nav>
     <div class="auth-btns" id="authArea"></div>
   </div>
@@ -158,7 +173,7 @@ footer .socials a:hover { background:rgba(212,175,55,.1); }
         <div class="section-card" onclick="go('admin_complaints')"><h3><span class="icon">🛡️</span>Жалобы на администрацию</h3><p>Считаете действия администратора несправедливыми — напишите здесь.</p></div>
         <div class="section-card" onclick="go('prosecutor')"><h3><span class="icon">🏛️</span>Прокуратура: заявления и иски</h3><p>RP-суд: кражи, ДТП, коррупция офицеров. Рассматривает прокуратура.</p></div>
         <div class="section-card" onclick="go('answers')"><h3><span class="icon">💬</span>Ответы администрации</h3><p>Официальные ответы на жалобы и заявления игроков.</p></div>
-        <div class="section-card" onclick="go('archive')"><h3><span class="icon">📁</span>Архив решений по жалобам</h3><p>Итоги рассмотренных жалоб и заявлений.</p></div>
+        <div class="section-card" onclick="go('archive')"><h3><span class="icon">📁</span>Архив решений по жалобам</h3><p>Итоги рассмотренных дел.</p></div>
         <div class="section-card" onclick="go('fractions')"><h3><span class="icon">🎖️</span>Заявки во фракции</h3><p>ВС РФ, МВД, ГИБДД, Правительство, Больница.</p></div>
         <div class="section-card" onclick="go('unban')"><h3><span class="icon">🔓</span>Разбан и амнистия</h3><p>Заявление на разбан с раскаянием и обещанием соблюдать правила.</p></div>
         <div class="section-card" onclick="go('market')"><h3><span class="icon">💰</span>Рынок</h3><p>Покупка и продажа транспорта, недвижимости и бизнеса.</p></div>
@@ -167,6 +182,7 @@ footer .socials a:hover { background:rgba(212,175,55,.1); }
         <div class="section-card" onclick="go('rules')"><h3><span class="icon">📜</span>Правила проекта</h3><p>Обязательно к прочтению каждым игроком. Незнание правил не освобождает от наказания.</p></div>
         <div class="section-card" onclick="go('terms')"><h3><span class="icon">📖</span>Термины RP</h3><p>Словарь терминов: DM, RK, MG, PG и все остальные.</p></div>
         <div class="section-card" onclick="go('staff')"><h3><span class="icon">👑</span>Состав администрации</h3><p>Кто есть кто в администрации проекта и их звания.</p></div>
+        <div class="section-card admin-sec" id="usersCard" onclick="go('users')" style="display:none"><h3><span class="icon">👥</span>Пользователи</h3><p>Список зарегистрированных игроков. Доступно только администрации.</p></div>
       </div>
     </div>
 
@@ -205,6 +221,13 @@ footer .socials a:hover { background:rgba(212,175,55,.1); }
       <h1 class="page-title">Состав администрации</h1>
       <p class="page-sub">Кто есть кто в администрации проекта и их звания. Добавлять и удалять администраторов может только ADMINOV и ГА. Основателя может добавить и удалить только ADMINOV.</p>
       <div id="staffList"></div>
+    </div>
+
+    <!-- ПОЛЬЗОВАТЕЛИ (только для администрации) -->
+    <div id="page-users" style="display:none">
+      <h1 class="page-title">Пользователи</h1>
+      <p class="page-sub">Список зарегистрированных игроков и состава администрации. Раздел доступен только администрации.</p>
+      <div id="usersList"></div>
     </div>
 
   </div>
@@ -290,7 +313,7 @@ var firebaseConfig = {
 try { firebase.initializeApp(firebaseConfig); db = firebase.database(); } catch(e) { db = null; }
 if (db) { db.ref('topics').on('value', function(s){ TOPICS = s.val() || {}; localStorage.setItem('wiserp_topics', JSON.stringify(TOPICS)); if (SECTIONS[currentPage]) renderTopics(currentPage); }); }
 
-  
+
 
 
 var SECTIONS = {
@@ -406,6 +429,7 @@ function saveAll(){ localStorage.setItem('wiserp_admins',JSON.stringify(ADMINS))
 
 // ===== НАВИГАЦИЯ =====
 function go(page){
+  if (page==='users' && !isAdmin()) page = 'home';
   currentPage = page;
   var btns = document.querySelectorAll('.nav-btn');
   for (var i=0;i<btns.length;i++){ btns[i].classList.toggle('active', btns[i].getAttribute('data-page')===page); }
@@ -414,7 +438,9 @@ function go(page){
   document.getElementById('page-rules').style.display = (page==='rules')?'block':'none';
   document.getElementById('page-terms').style.display = (page==='terms')?'block':'none';
   document.getElementById('page-staff').style.display = (page==='staff')?'block':'none';
+  document.getElementById('page-users').style.display = (page==='users')?'block':'none';
   if (page==='staff') renderStaff();
+  if (page==='users') renderUsers();
   if (SECTIONS[page]){
     document.getElementById('secTitle').textContent = SECTIONS[page].title;
     document.getElementById('secDesc').textContent = SECTIONS[page].desc;
@@ -455,6 +481,12 @@ function renderAuth(){
     area.innerHTML = '<button class="btn btn-gold btn-small" onclick="openLogin()">Войти</button>'+
       '<button class="btn btn-outline btn-small" onclick="openRegister()">Зарегистрироваться</button>';
   }
+  var usersBtn = document.getElementById('usersBtn');
+  var usersCard = document.getElementById('usersCard');
+  if (usersBtn) usersBtn.style.display = isAdmin()?'inline-block':'none';
+  if (usersCard) usersCard.style.display = isAdmin()?'block':'none';
+  if (currentPage==='users' && !isAdmin()) go('home');
+  if (currentPage==='users' && isAdmin()) renderUsers();
 }
 function openRegister(){ document.getElementById('regModal').classList.add('open'); document.getElementById('regErr').textContent=''; }
 function doRegister(){
@@ -552,10 +584,36 @@ function deleteAdminAt(idx){
   var a = ADMINS[idx];
   if (!a) return;
   if (a.role==='Основатель' && !isOwner()){ toast('Удалить основателя может только ADMINOV'); return; }
-  if (!confirm('Удалить администратора '+a.nick+' ('+a.role+')?')) return;
+  if (!confirm('Удалить администраторa '+a.nick+' ('+a.role+')?')) return;
   var removed = a.nick;
   ADMINS.splice(idx,1); saveAll(); renderStaff();
   toast('Администратор '+removed+' удалён');
+}
+
+// ===== ПОЛЬЗОВАТЕЛИ =====
+function renderUsers(){
+  if (!isAdmin()){ go('home'); return; }
+  var list = document.getElementById('usersList');
+  var html = '';
+  var staff = [{ obj:OWNER }].concat(ADMINS.map(function(a){ return { obj:a }; }));
+  staff.sort(function(a,b){ var ra=RANK_ORDER[a.obj.role]; var rb=RANK_ORDER[b.obj.role]; return (ra!==undefined?ra:9)-(rb!==undefined?rb:9); });
+  html += '<h4 style="color:#d4af37;margin:4px 0 10px;font-size:16px">Администрация ('+staff.length+')</h4>';
+  for (var i=0;i<staff.length;i++){
+    var a = staff[i].obj;
+    html += '<div class="topic" style="padding:10px 16px"><h4 style="font-size:15px">'+esc(a.nick)+'</h4>'+
+      '<div class="meta">Звание: <span class="author" style="color:'+rankColor(a.role)+'">'+esc(a.role)+'</span></div></div>';
+  }
+  html += '<h4 style="color:#d4af37;margin:20px 0 10px;font-size:16px">Игроки ('+PLAYERS.length+')</h4>';
+  if (!PLAYERS.length){
+    html += '<div class="empty-box">Зарегистрированных игроков пока нет.</div>';
+  } else {
+    for (var j=0;j<PLAYERS.length;j++){
+      var p = PLAYERS[j];
+      html += '<div class="topic" style="padding:10px 16px"><h4 style="font-size:15px">'+esc(p.nick)+'</h4>'+
+        '<div class="meta">Звание: <span class="author">Игрок</span></div></div>';
+    }
+  }
+  list.innerHTML = html;
 }
 
 // ===== ТЕМЫ =====
@@ -563,27 +621,34 @@ function renderTopics(page){
   var list = document.getElementById('topicsList');
   var arr = TOPICS[page] || [];
   var html = '';
-  for (var i=arr.length-1;i>=0;i--){
-    var t = arr[i];
-    var del = '';
-    if (isAdmin() && t.author === currentUser.nick){
-      del = '<button class="del-btn" onclick="deleteTopic(\''+page+'\','+i+')">✕ Удалить</button>';
+  if (arr.length){
+    var idx = [];
+    for (var i=arr.length-1;i>=0;i--) idx.push(i);
+    idx.sort(function(a,b){ return (arr[b].pinned?1:0)-(arr[a].pinned?1:0); });
+    for (var k=0;k<idx.length;k++){
+      var i = idx[k];
+      var t = arr[i];
+      var del = '';
+      if (isAdmin()){
+        del += '<button class="del-btn" style="right:52px;border-color:#d4af37;color:#d4af37" onclick="pinTopic(\''+page+'\','+i+')">'+(t.pinned?'📌 Открепить':'📌 Закрепить')+'</button>';
+      }
+      if (isAdmin() && t.author === currentUser.nick){
+        del += '<button class="del-btn" onclick="deleteTopic(\''+page+'\','+i+')">✕ Удалить</button>';
+      }
+      html += '<div class="topic'+(t.pinned?' pinned':'')+'">'+del+'<h4>'+esc(t.title)+'</h4>'+
+        '<div class="meta">Автор: <span class="author">'+esc(t.author)+'</span> · '+esc(t.role)+' · '+esc(t.date)+'</div>'+
+        '<div class="body">'+esc(t.body)+'</div></div>';
     }
-    html += '<div class="topic">'+del+'<h4>'+esc(t.title)+'</h4>'+
-      '<div class="meta">Автор: <span class="author">'+esc(t.author)+'</span> · '+esc(t.role)+' · '+esc(t.date)+'</div>'+
-      '<div class="body">'+esc(t.body)+'</div></div>';
   }
   if (!arr.length) html = '<div class="empty-box">Тем пока нет. '+((isAdmin())?'Нажмите «Написать тему», чтобы создать первую.':'Обсуждения появятся здесь позже.')+'</div>';
   list.innerHTML = html;
- document.getElementById('newTopicBtn').style.display = canPost(currentPage)?'inline-block':'none';
-
+  document.getElementById('newTopicBtn').style.display = canPost(currentPage)?'inline-block':'none';
   document.getElementById('needLoginHint').style.display = (!isAdmin())?'block':'none';
 }
 function openForm(){ document.getElementById('topicForm').classList.add('open'); document.getElementById('tTitle').focus(); }
 function closeForm(){ document.getElementById('topicForm').classList.remove('open'); document.getElementById('tTitle').value=''; document.getElementById('tBody').value=''; }
 function postTopic(){
-if (!canPost(currentPage)){ toast('В этом разделе писать могут только администраторы и выше'); return; }
-
+  if (!canPost(currentPage)){ toast('В этом разделе писать могут только администраторы и выше'); return; }
   var title = document.getElementById('tTitle').value.trim();
   var body = document.getElementById('tBody').value.trim();
   if (!title || !body){ toast('Заполните заголовок и текст'); return; }
@@ -599,6 +664,13 @@ function deleteTopic(page,i){
   if (!isAdmin() || TOPICS[page][i].author !== currentUser.nick) return;
   TOPICS[page].splice(i,1); saveAll(); renderTopics(page);
   toast('Тема удалена');
+}
+function pinTopic(page,i){
+  if (!isAdmin()) return;
+  if (!TOPICS[page] || !TOPICS[page][i]) return;
+  TOPICS[page][i].pinned = !TOPICS[page][i].pinned;
+  saveAll(); renderTopics(page);
+  toast(TOPICS[page][i].pinned ? 'Тема закреплена' : 'Тема откреплена');
 }
 
 // ===== ПРАВИЛА =====
@@ -644,3 +716,4 @@ go('home');
 </script>
 </body>
 </html>
+
