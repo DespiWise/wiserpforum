@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WISE RP — Форум</title>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
 <style>
@@ -59,6 +59,8 @@ main { padding:25px 0 60px; }
 .topic .del-btn { position:absolute; top:12px; right:12px; background:transparent; border:1px solid #8b2f2f; color:#c96a6a; border-radius:5px; padding:3px 9px; cursor:pointer; font-size:12px; }
 .topic .del-btn:hover { background:#8b2f2f; color:#fff; }
 .topic.pinned { border-color:#d4af37; box-shadow:0 0 12px rgba(212,175,55,.15); }
+.reply { background:#0f1420; border:1px solid #222a3a; border-radius:8px; padding:8px 12px; margin-top:8px; font-size:13px; }
+.reply .rtext { color:#c9d0de; margin-top:4px; white-space:pre-wrap; }
 .empty-box { background:#131826; border:1px dashed #2a3040; border-radius:10px; padding:35px 20px; text-align:center; color:#8b94a8; font-size:14px; }
 
 /* ФОРМА */
@@ -70,7 +72,7 @@ main { padding:25px 0 60px; }
 }
 .form-box textarea { min-height:120px; resize:vertical; }
 .form-box input:focus, .form-box select:focus, .form-box textarea:focus { outline:none; border-color:#d4af37; }
-.form-hint { font-size:12px; color:#8b94a8; margin-bottom:12px; }
+.form-hint { font-size:12px; color:#8b94a8; margin-bottom:12px; white-space:pre-line; }
 
 /* АККОРДЕОН */
 .acc { background:#131826; border:1px solid #222a3a; border-radius:10px; margin-bottom:12px; overflow:hidden; }
@@ -137,8 +139,6 @@ html { scroll-behavior:smooth; }
       <button class="nav-btn" data-page="complaints" onclick="go('complaints')">Жалобы на игроков</button>
       <button class="nav-btn" data-page="admin_complaints" onclick="go('admin_complaints')">Жалобы на админ.</button>
       <button class="nav-btn" data-page="prosecutor" onclick="go('prosecutor')">Прокуратура</button>
-      <button class="nav-btn" data-page="answers" onclick="go('answers')">Ответы админ.</button>
-      <button class="nav-btn" data-page="archive" onclick="go('archive')">Архив решений</button>
       <button class="nav-btn" data-page="fractions" onclick="go('fractions')">Заявки во фракции</button>
       <button class="nav-btn" data-page="unban" onclick="go('unban')">Разбан</button>
       <button class="nav-btn" data-page="market" onclick="go('market')">Рынок</button>
@@ -169,11 +169,9 @@ html { scroll-behavior:smooth; }
       <div class="section-list">
         <div class="section-card admin-sec" onclick="go('news')"><h3><span class="icon">📢</span>Объявления администрации</h3><p>Важные новости, изменения и обновления сервера. Пишет только администрация.</p></div>
         <div class="section-card admin-sec" onclick="go('events')"><h3><span class="icon">🎉</span>Мероприятия и конкурсы</h3><p>Анонсы ивентов, итоги конкурсов.</p></div>
-        <div class="section-card" onclick="go('complaints')"><h3><span class="icon">⚖️</span>Жалобы на игроков</h3><p>Нарушили правила? Подайте жалобу с доказательствами.</p></div>
-        <div class="section-card" onclick="go('admin_complaints')"><h3><span class="icon">🛡️</span>Жалобы на администрацию</h3><p>Считаете действия администратора несправедливыми — напишите здесь.</p></div>
-        <div class="section-card" onclick="go('prosecutor')"><h3><span class="icon">🏛️</span>Прокуратура: заявления и иски</h3><p>RP-суд: кражи, ДТП, коррупция офицеров. Рассматривает прокуратура.</p></div>
-        <div class="section-card" onclick="go('answers')"><h3><span class="icon">💬</span>Ответы администрации</h3><p>Официальные ответы на жалобы и заявления игроков.</p></div>
-        <div class="section-card" onclick="go('archive')"><h3><span class="icon">📁</span>Архив решений по жалобам</h3><p>Итоги рассмотренных дел.</p></div>
+        <div class="section-card" onclick="go('complaints')"><h3><span class="icon">⚖️</span>Жалобы на игроков</h3><p>Подайте жалобу по шаблону с доказательствами. Ответ администрации появится прямо под жалобой.</p></div>
+        <div class="section-card" onclick="go('admin_complaints')"><h3><span class="icon">🛡️</span>Жалобы на администрацию</h3><p>Считаете действия администратора несправедливыми — подайте жалобу по шаблону.</p></div>
+        <div class="section-card" onclick="go('prosecutor')"><h3><span class="icon">🏛️</span>Прокуратура: заявления и иски</h3><p>RP-суд: кражи, ДТП, коррупция офицеров. Подавайте иск по шаблону.</p></div>
         <div class="section-card" onclick="go('fractions')"><h3><span class="icon">🎖️</span>Заявки во фракции</h3><p>ВС РФ, МВД, ГИБДД, Правительство, Больница.</p></div>
         <div class="section-card" onclick="go('unban')"><h3><span class="icon">🔓</span>Разбан и амнистия</h3><p>Заявление на разбан с раскаянием и обещанием соблюдать правила.</p></div>
         <div class="section-card" onclick="go('market')"><h3><span class="icon">💰</span>Рынок</h3><p>Покупка и продажа транспорта, недвижимости и бизнеса.</p></div>
@@ -191,11 +189,12 @@ html { scroll-behavior:smooth; }
       <h1 class="page-title" id="secTitle"></h1>
       <p class="page-sub" id="secDesc"></p>
       <button class="btn btn-gold" id="newTopicBtn" onclick="openForm()" style="display:none;margin-bottom:14px">+ Написать тему</button>
-      <p class="form-hint" id="needLoginHint" style="display:none">✏️ Публиковать темы может только администрация. Админам: войдите через кнопку сверху.</p>
+      <p class="form-hint" id="needLoginHint" style="display:none"></p>
       <div class="form-box" id="topicForm">
         <h3>Новая тема</h3>
         <input type="text" id="tTitle" placeholder="Заголовок темы" maxlength="100">
-        <textarea id="tBody" placeholder="Текст сообщения. Для жалоб указывайте: ваш ник, ник нарушителя, что произошло, доказательства (ссылки на скриншоты/видео), время и дату."></textarea>
+        <div class="form-hint" id="tplHint"></div>
+        <textarea id="tBody" placeholder="Текст сообщения..."></textarea>
         <button class="btn btn-gold" onclick="postTopic()">Опубликовать</button>
         <button class="btn btn-outline" onclick="closeForm()">Отмена</button>
       </div>
@@ -255,7 +254,7 @@ html { scroll-behavior:smooth; }
     <div class="err" id="regErr"></div>
     <button class="btn btn-gold" onclick="doRegister()">Создать аккаунт</button>
     <button class="btn btn-outline" onclick="closeModal()">Отмена</button>
-    <p class="form-hint" style="margin-top:8px">Аккаунт игрока: вход на форум под своим ником. Публиковать темы может только администрация.</p>
+    <p class="form-hint" style="margin-top:8px">Аккаунт игрока: вход на форум под своим ником. В разделах жалоб можно подавать жалобы по шаблону (кд 1 час).</p>
   </div>
 </div>
 
@@ -300,7 +299,7 @@ try { currentUser = JSON.parse(localStorage.getItem('wiserp_current')||'null'); 
 var TOPICS = {};
 try { TOPICS = JSON.parse(localStorage.getItem('wiserp_topics')||'{}'); } catch(e) { TOPICS = {}; }
 var currentPage = 'home';
-  var db = null;
+var db = null;
 var firebaseConfig = {
   apiKey: "AIzaSyCrZ6ZiWWg-brgfzvIR1bF0ibnILD-tetW",
   authDomain: "wiserp-5afff.firebaseapp.com",
@@ -313,23 +312,30 @@ var firebaseConfig = {
 try { firebase.initializeApp(firebaseConfig); db = firebase.database(); } catch(e) { db = null; }
 if (db) { db.ref('topics').on('value', function(s){ TOPICS = s.val() || {}; localStorage.setItem('wiserp_topics', JSON.stringify(TOPICS)); if (SECTIONS[currentPage]) renderTopics(currentPage); }); }
 
-
-
-
 var SECTIONS = {
   news:             { title:'📢 Объявления администрации', desc:'Важные новости и обновления. Пишет только администрация.' },
   events:           { title:'🎉 Мероприятия и конкурсы', desc:'Анонсы ивентов и итоги конкурсов.' },
-  complaints:       { title:'⚖️ Жалобы на игроков', desc:'Жалоба рассматривается администрацией с доказательствами.' },
-  admin_complaints: { title:'🛡️ Жалобы на администрацию', desc:'Рассматривается заместителем ГА в течение 48 часов.' },
-  prosecutor:       { title:'🏛️ Прокуратура: заявления и иски', desc:'RP-суд: кражи, ДТП, коррупция офицеров.' },
-  answers:          { title:'💬 Ответы администрации', desc:'Официальные ответы на обращения игроков.' },
-  archive:          { title:'📁 Архив решений по жалобам', desc:'Итоги рассмотренных дел.' },
+  complaints:       { title:'⚖️ Жалобы на игроков', desc:'Подавайте жалобу строго по шаблону и с доказательствами. Ответ администрации появится прямо под вашей жалобой.' },
+  admin_complaints: { title:'🛡️ Жалобы на администрацию', desc:'Рассматривается заместителем ГА в течение 48 часов. Пишите по шаблону, ответ появится под жалобой.' },
+  prosecutor:       { title:'🏛️ Прокуратура: заявления и иски', desc:'RP-суд: кражи, ДТП, коррупция офицеров. Пишите иск по шаблону, ответ появится под заявлением.' },
   fractions:        { title:'🎖️ Заявки во фракции', desc:'ВС РФ, МВД, ГИБДД, Правительство, Больница.' },
   unban:            { title:'🔓 Разбан и амнистия', desc:'Заявление на разбан: ник, причина бана, раскаяние.' },
   market:           { title:'💰 Рынок', desc:'Покупка и продажа транспорта, недвижимости, бизнеса.' },
   chat:             { title:'💭 Флудилка', desc:'Свободное общение игроков.' },
   screens:          { title:'📸 Скриншоты и видео', desc:'Ваши моменты с сервера.' }
 };
+
+// РАЗДЕЛЫ, ГДЕ МОГУТ ПИСАТЬ ИГРОКИ (с кд 1 час)
+var PUBLIC_POST_SECTIONS = ['complaints','admin_complaints','prosecutor'];
+var ADMIN_ONLY_SECTIONS = ['news'];
+
+// ШАБЛОНЫ ЗАЯВЛЕНИЙ
+var TEMPLATES = {
+  complaints: '1. Ваш ник:\n2. Ник нарушителя:\n3. Что произошло:\n4. Доказательства (ссылки на скриншоты/видео):\n5. Дата и время:',
+  admin_complaints: '1. Ваш ник:\n2. Ник администратора:\n3. Суть жалобы:\n4. Доказательства (ссылки на скриншоты/видео):\n5. Дата и время:',
+  prosecutor: '1. Ваш ник:\n2. Ник ответчика:\n3. Суть иска (что произошло):\n4. Сумма ущерба (если есть):\n5. Доказательства (ссылки на скриншоты/видео):\n6. Дата и время:'
+};
+var COOLDOWN_MS = 60 * 60 * 1000; // 1 час
 
 // ===== ПРАВИЛА =====
 var RULES = [
@@ -425,7 +431,7 @@ var TERMS = [
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
 function saveAll(){ localStorage.setItem('wiserp_admins',JSON.stringify(ADMINS)); localStorage.setItem('wiserp_players',JSON.stringify(PLAYERS)); localStorage.setItem('wiserp_topics',JSON.stringify(TOPICS)); localStorage.setItem('wiserp_current',JSON.stringify(currentUser)); if (db) db.ref('topics').set(TOPICS); }
-
+function todayStr(){ var d = new Date(); return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear(); }
 
 // ===== НАВИГАЦИЯ =====
 function go(page){
@@ -450,11 +456,32 @@ function go(page){
   window.scrollTo(0,0);
 }
 
-// ===== АВТОРИЗАЦИЯ =====
+// ===== ПРАВА =====
 function isAdmin(){ return currentUser && currentUser.role!=='Игрок'; }
-var ADMIN_ONLY_SECTIONS = ['news','answers','archive'];
-function canPost(page){ if (!isAdmin()) return false; if (ADMIN_ONLY_SECTIONS.indexOf(page)>=0) return currentUser.role!=='Модератор'; return true; }
+function canPost(page){
+  if (PUBLIC_POST_SECTIONS.indexOf(page)>=0) return currentUser!==null;
+  if (!isAdmin()) return false;
+  if (ADMIN_ONLY_SECTIONS.indexOf(page)>=0) return currentUser.role!=='Модератор';
+  return true;
+}
 
+// ===== КД 1 ЧАС =====
+function cooldownLeft(page){
+  if (!currentUser) return 0;
+  var u = findUser(currentUser.nick);
+  if (!u || !u.cool || !u.cool[page]) return 0;
+  var left = COOLDOWN_MS - (Date.now() - u.cool[page]);
+  return left > 0 ? left : 0;
+}
+function setCooldown(page){
+  if (!currentUser) return;
+  var u = findUser(currentUser.nick);
+  if (!u) return;
+  if (!u.cool) u.cool = {};
+  u.cool[page] = Date.now();
+}
+
+// ===== АВТОРИЗАЦИЯ =====
 function findAdmin(nick){
   var n = nick.trim().toLowerCase();
   if (n === OWNER.nick.toLowerCase()) return OWNER;
@@ -584,7 +611,7 @@ function deleteAdminAt(idx){
   var a = ADMINS[idx];
   if (!a) return;
   if (a.role==='Основатель' && !isOwner()){ toast('Удалить основателя может только ADMINOV'); return; }
-  if (!confirm('Удалить администраторa '+a.nick+' ('+a.role+')?')) return;
+  if (!confirm('Удалить администратора '+a.nick+' ('+a.role+')?')) return;
   var removed = a.nick;
   ADMINS.splice(idx,1); saveAll(); renderStaff();
   toast('Администратор '+removed+' удалён');
@@ -637,25 +664,71 @@ function renderTopics(page){
       }
       html += '<div class="topic'+(t.pinned?' pinned':'')+'">'+del+'<h4>'+esc(t.title)+'</h4>'+
         '<div class="meta">Автор: <span class="author">'+esc(t.author)+'</span> · '+esc(t.role)+' · '+esc(t.date)+'</div>'+
-        '<div class="body">'+esc(t.body)+'</div></div>';
+        '<div class="body">'+esc(t.body)+'</div>';
+      // Ответы администрации
+      if (t.replies && t.replies.length){
+        html += '<div style="margin-top:10px;border-top:1px solid #222a3a;padding-top:6px">';
+        for (var r=0;r<t.replies.length;r++){
+          var rep = t.replies[r];
+          html += '<div class="reply"><span class="author">'+esc(rep.author)+'</span> · '+esc(rep.role)+' · '+esc(rep.date)+
+            '<div class="rtext">'+esc(rep.text)+'</div></div>';
+        }
+        html += '</div>';
+      } else if (PUBLIC_POST_SECTIONS.indexOf(page)>=0){
+        html += '<div class="meta" style="margin-top:8px">Ответ администрации пока не дан.</div>';
+      }
+      // Кнопка ответа для админов в разделах жалоб
+      if (isAdmin() && PUBLIC_POST_SECTIONS.indexOf(page)>=0){
+        html += '<div style="text-align:right;margin-top:8px">'+
+          '<button class="btn btn-outline btn-small" onclick="toggleReplyForm(\''+page+'\','+i+')">💬 Ответить</button></div>'+
+          '<div id="rf_'+page+'_'+i+'" style="display:none;margin-top:8px">'+
+          '<textarea id="rt_'+page+'_'+i+'" placeholder="Ответ администрации..." style="width:100%;background:#0b0e14;border:1px solid #2a3040;color:#fff;border-radius:6px;padding:10px 12px;font-size:14px;font-family:inherit;min-height:80px;resize:vertical"></textarea>'+
+          '<button class="btn btn-gold btn-small" onclick="addReply(\''+page+'\','+i+')">Отправить ответ</button>'+
+          '<button class="btn btn-outline btn-small" onclick="toggleReplyForm(\''+page+'\','+i+')">Отмена</button></div>';
+      }
+      html += '</div>';
     }
   }
-  if (!arr.length) html = '<div class="empty-box">Тем пока нет. '+((isAdmin())?'Нажмите «Написать тему», чтобы создать первую.':'Обсуждения появятся здесь позже.')+'</div>';
+  if (!arr.length) html = '<div class="empty-box">Тем пока нет. '+((canPost(page))?'Нажмите «Написать тему», чтобы создать первую.':'Обсуждения появятся здесь позже.')+'</div>';
   list.innerHTML = html;
   document.getElementById('newTopicBtn').style.display = canPost(currentPage)?'inline-block':'none';
-  document.getElementById('needLoginHint').style.display = (!isAdmin())?'block':'none';
+  var hint = document.getElementById('needLoginHint');
+  if (PUBLIC_POST_SECTIONS.indexOf(currentPage)>=0){
+    hint.style.display = (!currentUser)?'none':'block';
+    if (currentUser){
+      hint.textContent = (cooldownLeft(currentPage)>0) ? ('⏳ Вы уже подали заявление в этом разделе. Следующее можно подать через '+Math.ceil(cooldownLeft(currentPage)/60000)+' мин.') : '📋 Заполняйте по шаблону — он уже подставлен в форму. Одна жалоба — раз в час.';
+    } else {
+      hint.textContent = '';
+    }
+  } else {
+    hint.textContent = '✏️ Публиковать темы может только администрация. Админам: войдите через кнопку сверху.';
+    hint.style.display = (!isAdmin())?'block':'none';
+  }
 }
-function openForm(){ document.getElementById('topicForm').classList.add('open'); document.getElementById('tTitle').focus(); }
+function openForm(){
+  if (PUBLIC_POST_SECTIONS.indexOf(currentPage)>=0){
+    var left = cooldownLeft(currentPage);
+    if (left > 0){ toast('Следующая жалоба будет доступна через '+Math.ceil(left/60000)+' мин'); return; }
+  }
+  var tpl = TEMPLATES[currentPage];
+  document.getElementById('tBody').placeholder = tpl ? tpl+'\n\n(заполните пункты выше)' : 'Текст сообщения.';
+  document.getElementById('tplHint').textContent = tpl ? 'Пример заполнения:\n'+tpl : '';
+  document.getElementById('topicForm').classList.add('open');
+  document.getElementById('tTitle').focus();
+}
 function closeForm(){ document.getElementById('topicForm').classList.remove('open'); document.getElementById('tTitle').value=''; document.getElementById('tBody').value=''; }
 function postTopic(){
   if (!canPost(currentPage)){ toast('В этом разделе писать могут только администраторы и выше'); return; }
+  if (PUBLIC_POST_SECTIONS.indexOf(currentPage)>=0){
+    var left = cooldownLeft(currentPage);
+    if (left > 0){ toast('Подождите '+Math.ceil(left/60000)+' мин перед следующей жалобой'); return; }
+  }
   var title = document.getElementById('tTitle').value.trim();
   var body = document.getElementById('tBody').value.trim();
   if (!title || !body){ toast('Заполните заголовок и текст'); return; }
-  var d = new Date();
-  var date = d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear();
   if (!TOPICS[currentPage]) TOPICS[currentPage] = [];
-  TOPICS[currentPage].push({ title:title, body:body, author:currentUser.nick, role:currentUser.role, date:date });
+  TOPICS[currentPage].push({ title:title, body:body, author:currentUser.nick, role:currentUser.role, date:todayStr() });
+  if (PUBLIC_POST_SECTIONS.indexOf(currentPage)>=0) setCooldown(currentPage);
   saveAll(); closeForm(); renderTopics(currentPage);
   toast('Тема опубликована');
 }
@@ -663,7 +736,7 @@ function deleteTopic(page,i){
   if (!TOPICS[page] || !TOPICS[page][i]) return;
   if (!isAdmin() || TOPICS[page][i].author !== currentUser.nick) return;
   TOPICS[page].splice(i,1); saveAll(); renderTopics(page);
-  toast('Тема удалена');
+  toast('Тема удалён');
 }
 function pinTopic(page,i){
   if (!isAdmin()) return;
@@ -671,6 +744,21 @@ function pinTopic(page,i){
   TOPICS[page][i].pinned = !TOPICS[page][i].pinned;
   saveAll(); renderTopics(page);
   toast(TOPICS[page][i].pinned ? 'Тема закреплена' : 'Тема откреплена');
+}
+function toggleReplyForm(page,i){
+  var f = document.getElementById('rf_'+page+'_'+i);
+  if (f) f.style.display = (f.style.display==='none')?'block':'none';
+}
+function addReply(page,i){
+  if (!isAdmin()){ toast('Отвечать может только администрация'); return; }
+  if (!TOPICS[page] || !TOPICS[page][i]) return;
+  var box = document.getElementById('rt_'+page+'_'+i);
+  var text = box ? box.value.trim() : '';
+  if (!text){ toast('Напишите текст ответа'); return; }
+  if (!TOPICS[page][i].replies) TOPICS[page][i].replies = [];
+  TOPICS[page][i].replies.push({ author:currentUser.nick, role:currentUser.role, date:todayStr(), text:text });
+  saveAll(); renderTopics(page);
+  toast('Ответ опубликован');
 }
 
 // ===== ПРАВИЛА =====
@@ -716,4 +804,3 @@ go('home');
 </script>
 </body>
 </html>
-
